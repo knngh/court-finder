@@ -1,0 +1,26 @@
+# ===== 系统 / IDE =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ===== Node（云函数依赖本地安装，不入库）=====
+node_modules/
+npm-debug.log*
+
+# ===== 环境变量 / 密钥 =====
+.env
+.env.*
+*.local
+private.*.key
+
+# ===== 微信开发者工具本地缓存 =====
+project.private.config.json

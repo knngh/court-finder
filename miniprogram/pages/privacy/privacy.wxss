@@ -1,0 +1,7 @@
+.privacy-page { padding: 32rpx 32rpx 60rpx; background: #f6f7f9; min-height: 100vh; }
+.p-header { font-size: 40rpx; font-weight: 800; color: #1a1a1a; margin-bottom: 24rpx; }
+.p-section { background: #fff; border-radius: 20rpx; padding: 28rpx; margin-bottom: 20rpx; }
+.p-title { font-size: 30rpx; font-weight: 700; color: #07C160; margin-bottom: 14rpx; }
+.p-text { font-size: 26rpx; color: #444; line-height: 1.7; }
+.p-item { font-size: 26rpx; color: #555; line-height: 1.8; }
+.p-tip { font-size: 22rpx; color: #999; text-align: center; margin-top: 20rpx; }

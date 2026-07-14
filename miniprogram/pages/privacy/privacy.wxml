@@ -1,0 +1,30 @@
+<!-- pages/privacy/privacy.wxml - 隐私保护指引 -->
+<view class="privacy-page">
+  <view class="p-header">隐私保护指引</view>
+
+  <view class="p-section">
+    <view class="p-title">我们如何收集和使用您的信息</view>
+    <view class="p-text">为向您提供附近球场查询、导航与 UGC 贡献服务，本小程序会收集以下信息：</view>
+    <view class="p-item">· 位置信息：用于计算您与球场的实时距离、展示附近球场及地图导航。</view>
+    <view class="p-item">· 您提交的内容：包括您添加的球场信息、评价与纠错，用于完善公共球场数据。</view>
+    <view class="p-item">· 微信公开信息（昵称/头像，可选）：用于标识您的贡献记录。</view>
+  </view>
+
+  <view class="p-section">
+    <view class="p-title">信息的存储与保护</view>
+    <view class="p-text">您提交的球场与评价内容将通过微信云开发安全存储，并经过内容安全审核后展示。我们不会向第三方出售您的个人信息。</view>
+  </view>
+
+  <view class="p-section">
+    <view class="p-title">您的权利</view>
+    <view class="p-item">· 您可以随时在「个人中心」删除自己的贡献记录。</view>
+    <view class="p-item">· 您可以在微信设置中撤回位置授权。</view>
+  </view>
+
+  <view class="p-section">
+    <view class="p-title">联系我们</view>
+    <view class="p-text">如对本指引有任何疑问，可通过小程序内反馈渠道联系我们。</view>
+  </view>
+
+  <view class="p-tip">依据《个人信息保护法》与微信小程序运营规范制定。</view>
+</view>

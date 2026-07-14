@@ -1,0 +1,179 @@
+/* ===== 全局样式 ===== */
+page {
+  --color-primary: #07C160;
+  --color-primary-light: #E8F8EE;
+  --color-primary-dark: #06AD56;
+  --color-accent: #FA6400;
+  --color-accent-light: #FFF3E8;
+  --color-danger: #FA5151;
+  --color-warning: #FFC300;
+  --color-text: #1A1A1A;
+  --color-text-secondary: #666666;
+  --color-text-hint: #999999;
+  --color-text-disabled: #CCCCCC;
+  --color-bg: #F5F6FA;
+  --color-bg-white: #FFFFFF;
+  --color-border: #F0F0F0;
+  --color-border-light: #F5F5F5;
+  --shadow-sm: 0 2rpx 8rpx rgba(0,0,0,0.04);
+  --shadow-md: 0 4rpx 16rpx rgba(0,0,0,0.06);
+  --shadow-lg: 0 8rpx 32rpx rgba(0,0,0,0.08);
+  --shadow-xl: 0 12rpx 40rpx rgba(0,0,0,0.12);
+  --radius-sm: 8rpx;
+  --radius-md: 12rpx;
+  --radius-lg: 16rpx;
+  --radius-xl: 24rpx;
+  --radius-round: 999rpx;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue',
+    'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 工具类 ===== */
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-8 { gap: 8rpx; }
+.gap-12 { gap: 12rpx; }
+.gap-16 { gap: 16rpx; }
+.gap-20 { gap: 20rpx; }
+.gap-24 { gap: 24rpx; }
+.text-center { text-align: center; }
+.text-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.font-bold { font-weight: 700; }
+.font-medium { font-weight: 500; }
+
+/* ===== 通用组件 ===== */
+
+/* 悬浮按钮 */
+.float-btn {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: var(--color-bg-white);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+.float-btn:active {
+  background: var(--color-border-light);
+  transform: scale(0.95);
+}
+
+/* 标签 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-round);
+  font-size: 22rpx;
+  font-weight: 500;
+}
+.tag-green { background: var(--color-primary-light); color: var(--color-primary); }
+.tag-orange { background: var(--color-accent-light); color: var(--color-accent); }
+.tag-gray { background: #F0F0F0; color: #888; }
+.tag-blue { background: #E8F4FD; color: #1890FF; }
+
+/* 按钮 */
+.btn {
+  height: 88rpx;
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+  transition: all 0.2s;
+}
+.btn::after { border: none; }
+.btn:active { opacity: 0.85; transform: scale(0.98); }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-outline { background: #fff; color: var(--color-primary); border: 2rpx solid var(--color-primary); }
+.btn-lg { height: 96rpx; font-size: 32rpx; border-radius: var(--radius-xl); }
+
+/* 分隔线 */
+.divider {
+  height: 1rpx;
+  background: var(--color-border);
+  margin: 24rpx 0;
+}
+
+/* 安全区 */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ===== CSS 图标系统（替代 emoji） ===== */
+
+/* 运动类型图标 — 彩色圆形 + 首字母 */
+.sport-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+.sport-icon-sm { width: 44rpx; height: 44rpx; font-size: 22rpx; }
+.sport-icon-md { width: 64rpx; height: 64rpx; font-size: 28rpx; }
+.sport-icon-lg { width: 88rpx; height: 88rpx; font-size: 36rpx; }
+.sport-icon-basketball { background: linear-gradient(135deg, #FF8A00, #FF6B00); }
+.sport-icon-football { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+.sport-icon-badminton { background: linear-gradient(135deg, #42A5F5, #1565C0); }
+.sport-icon-tennis { background: linear-gradient(135deg, #CDDC39, #9E9D24); }
+.sport-icon-other { background: linear-gradient(135deg, #9E9E9E, #616161); }
+
+/* 功能性图标 — 统一尺寸圆形容器 */
+.ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* 小图标 (24rpx 容器, 用于卡片内信息行) */
+.ico-xs {
+  width: 28rpx; height: 28rpx;
+  font-size: 20rpx;
+}
+/* 中等图标 */
+.ico-sm {
+  width: 40rpx; height: 40rpx;
+  font-size: 26rpx;
+}
+/* 大图标 */
+.ico-md {
+  width: 56rpx; height: 56rpx;
+  font-size: 32rpx;
+}
+
+/* 具体图标样式 */
+.ico-search::before { content: '\2315'; } /* ⌕ */
+.ico-loc::before { content: '\25C9'; }    /* ◉ */
+.ico-nav::before { content: '\27A4'; }    /* ➤ */
+.ico-back::before { content: '\2039'; font-size: 1.6em; } /* ‹ */
+.ico-clock::before { content: '\25F7'; }  /* ◷ */
+.ico-dist::before { content: '\2194'; }   /* ↔ */
+.ico-heart::before { content: '\2661'; }  /* ♡ */
+.ico-heart-fill::before { content: '\2665'; color: #FA5151; } /* ♥ */
+.ico-flag::before { content: '\2691'; }   /* ⚑ */
+.ico-share::before { content: '\21AA'; transform: scaleX(-1); } /* ↩ flipped */
+.ico-add::before { content: '+'; font-weight: 300; font-size: 1.3em; }
+.ico-filter::before { content: '\25BD'; font-size: 0.8em; } /* ▽ */
+.ico-check::before { content: '\2713'; }  /* ✓ */
+.ico-cross::before { content: '\2715'; }  /* ✕ */
+.ico-sort::before { content: '\21C5'; }   /* ⇅ */
+
+/* 星星评分 */
+.ico-star { color: #E0E0E0; font-size: 24rpx; }
+.ico-star::before { content: '\2605'; }
+.ico-star-full { color: #FF9500; }

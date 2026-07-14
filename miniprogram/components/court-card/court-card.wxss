@@ -1,0 +1,143 @@
+/* components/court-card/court-card.wxss */
+
+.court-card {
+  display: flex;
+  align-items: flex-start;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  gap: 20rpx;
+  position: relative;
+  transition: all 0.15s;
+  animation: cardIn 0.35s ease-out both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(24rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.court-card:first-child { margin-top: 8rpx; }
+.card-hover {
+  background: #fafafa;
+  transform: scale(0.985);
+}
+.card-free { border-left: 6rpx solid var(--color-primary); }
+.card-paid { border-left: 6rpx solid var(--color-accent); }
+
+/* 图标区域 */
+.card-icon-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+  width: 100rpx;
+}
+
+.card-type-tag {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-round);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tag-green { background: var(--color-primary-light); color: var(--color-primary); }
+.tag-orange { background: var(--color-accent-light); color: var(--color-accent); }
+
+/* 主体 */
+.card-body {
+  flex: 1; min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  flex: 1;
+  line-height: 1.3;
+}
+.card-rating {
+  display: flex; align-items: center;
+  gap: 4rpx; flex-shrink: 0;
+}
+.rating-value {
+  font-size: 26rpx; font-weight: 700;
+  color: #FF9500;
+}
+
+/* 地址行 */
+.card-address-row {
+  display: flex; align-items: center;
+  gap: 8rpx;
+}
+.addr-dot {
+  font-size: 28rpx;
+  color: var(--color-text-hint);
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.card-address {
+  font-size: 24rpx;
+  color: var(--color-text-hint);
+  line-height: 1.4;
+}
+
+/* 距离和时间 */
+.card-meta-row {
+  display: flex; align-items: center;
+  gap: 20rpx;
+}
+.card-distance, .card-hours {
+  display: flex; align-items: center;
+  gap: 6rpx;
+}
+.dist-value {
+  font-size: 24rpx;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.hours-value {
+  font-size: 22rpx;
+  color: var(--color-text-hint);
+}
+.card-tags {
+  display: flex; gap: 8rpx;
+  flex-wrap: wrap; margin-top: 4rpx;
+}
+
+/* 导航按钮 */
+.card-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  width: 80rpx; height: 80rpx;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-light);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.card-nav-btn:active {
+  background: var(--color-primary);
+  transform: scale(0.95);
+}
+.card-nav-btn:active .nav-text,
+.card-nav-btn:active .nav-ico { color: #fff; }
+.nav-ico {
+  font-size: 28rpx;
+  color: var(--color-primary);
+}
+.nav-text {
+  font-size: 20rpx;
+  color: var(--color-primary);
+  font-weight: 600;
+}

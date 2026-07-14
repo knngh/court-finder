@@ -1,0 +1,9 @@
+{
+  "name": "addCourt",
+  "version": "1.0.0",
+  "description": "UGC 提交球场（含内容安全审核）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,213 @@
+<!-- pages/contribute/contribute.wxml - 贡献新球场 -->
+<view class="container">
+  <!-- 顶部横幅 -->
+  <view class="banner">
+    <view class="banner-icon">
+      <view class="sport-icon sport-icon-sm sport-icon-basketball">
+        <text>篮</text>
+      </view>
+    </view>
+    <view class="banner-body">
+      <text class="banner-title">添加新球场</text>
+      <text class="banner-sub">分享你发现的球场，帮助更多球友</text>
+    </view>
+    <view class="banner-badge">
+      <text>+5 积分</text>
+    </view>
+  </view>
+
+  <!-- ===== 表单区域 ===== -->
+  <view class="form-card">
+    <!-- 步骤1：基本信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <view class="step-badge">1</view>
+        <text class="section-label">基本信息</text>
+      </view>
+
+      <!-- 球场名称 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">球场名称</text>
+          <text class="label-required">*</text>
+        </view>
+        <input class="form-input" placeholder="如：人民公园篮球场"
+               value="{{form.name}}" bindinput="onFieldChange" data-field="name"/>
+      </view>
+
+      <!-- 运动类型 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">运动类型</text>
+          <text class="label-required">*</text>
+        </view>
+        <view class="type-grid">
+          <view class="type-card {{form.type === item.key ? 'type-selected' : ''}}"
+                wx:for="{{sportTypes}}" wx:key="key"
+                bindtap="onSelectType" data-type="{{item.key}}">
+            <view class="sport-icon sport-icon-md sport-icon-{{item.iconClass}}">
+              <text>{{item.iconLetter}}</text>
+            </view>
+            <text class="type-name">{{item.name}}</text>
+            <view class="type-check" wx:if="{{form.type === item.key}}">✓</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 收费情况 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">收费情况</text>
+          <text class="label-required">*</text>
+        </view>
+        <view class="toggle-row">
+          <view class="toggle-btn {{form.free ? 'toggle-free' : ''}}"
+                bindtap="onToggleFree" data-free="{{true}}">
+            <text>免费</text>
+          </view>
+          <view class="toggle-btn {{!form.free ? 'toggle-paid' : ''}}"
+                bindtap="onToggleFree" data-free="{{false}}">
+            <text>收费</text>
+          </view>
+        </view>
+        <input class="form-input" wx:if="{{!form.free}}"
+               placeholder="如：10元/人/次、50元/小时"
+               value="{{form.price}}" bindinput="onFieldChange" data-field="price"/>
+      </view>
+
+      <!-- 开放时间 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">开放时间</text>
+        </view>
+        <input class="form-input" placeholder="如：6:00-22:00、全天开放"
+               value="{{form.hours}}" bindinput="onFieldChange" data-field="hours"/>
+      </view>
+    </view>
+
+    <!-- 分隔 -->
+    <view class="form-divider"></view>
+
+    <!-- 步骤2：位置信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <view class="step-badge">2</view>
+        <text class="section-label">位置信息</text>
+      </view>
+
+      <!-- 城市 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">所在城市</text>
+          <text class="label-required">*</text>
+        </view>
+        <view class="city-tags">
+          <view class="city-tag {{form.city === city ? 'city-tag-active' : ''}}"
+                wx:for="{{cities}}" wx:key="*this"
+                bindtap="onFieldChange" data-field="city" data-value="{{city}}">
+            {{city}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 详细地址 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">详细地址</text>
+        </view>
+        <input class="form-input" placeholder="如：XX区XX路XX号XX公园内"
+               value="{{form.address}}" bindinput="onFieldChange" data-field="address"/>
+      </view>
+
+      <!-- 地图选点 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">在地图上标注位置</text>
+          <text class="label-hint">（点击地图标记球场位置）</text>
+        </view>
+        <view class="map-picker" bindtap="onChooseLocation">
+          <map wx:if="{{form.lat && form.lng}}"
+               latitude="{{form.lat}}" longitude="{{form.lng}}"
+               markers="{{mapMarker}}" scale="16"
+               show-location="{{true}}"
+               style="width:100%;height:320rpx;">
+          </map>
+          <view class="map-picker-empty" wx:else>
+            <text class="ico ico-md ico-loc picker-ico"></text>
+            <text class="picker-text">点击此处在地图上选点</text>
+            <text class="picker-sub">精确标注有助于球友找到球场</text>
+          </view>
+        </view>
+        <view class="map-coords" wx:if="{{form.lat && form.lng}}">
+          <text>坐标：{{form.lat.toFixed(4)}}, {{form.lng.toFixed(4)}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分隔 -->
+    <view class="form-divider"></view>
+
+    <!-- 步骤3：补充信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <view class="step-badge">3</view>
+        <text class="section-label">补充信息（可选）</text>
+      </view>
+
+      <!-- 场地属性 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">场地属性</text>
+        </view>
+        <view class="option-chips">
+          <view class="option-chip {{form.indoor ? 'chip-on' : ''}}"
+                bindtap="onToggleOption" data-field="indoor">
+            <text class="chip-label">{{form.indoor ? '室内 ✓' : '室内'}}</text>
+          </view>
+          <view class="option-chip {{form.hasLight ? 'chip-on' : ''}}"
+                bindtap="onToggleOption" data-field="hasLight">
+            <text class="chip-label">{{form.hasLight ? '有灯光 ✓' : '有灯光'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 评价 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="label-text">一句话评价</text>
+        </view>
+        <textarea class="form-textarea" placeholder="如：场地不错，人少环境好，适合周末打球"
+                  value="{{form.review}}" bindinput="onFieldChange" data-field="review"
+                  maxlength="200" auto-height/>
+        <text class="char-count">{{form.review.length || 0}}/200</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 提交按钮 ===== -->
+  <view class="submit-area safe-bottom">
+    <view class="submit-tip">
+      提交后我们会尽快审核，审核通过可获得 <text class="tip-highlight">+5 贡献积分</text>
+    </view>
+    <button class="btn btn-primary btn-lg submit-btn" 
+            bindtap="onSubmit" disabled="{{!canSubmit}}"
+            loading="{{submitting}}">
+      {{submitting ? '提交中...' : '提交球场信息'}}
+    </button>
+  </view>
+
+  <!-- 成功提示 -->
+  <view class="success-modal" wx:if="{{showSuccess}}">
+    <view class="success-card">
+      <view class="success-icon-wrap">
+        <text class="success-check">✓</text>
+      </view>
+      <text class="success-title">提交成功！</text>
+      <text class="success-desc">感谢你的贡献，球场信息审核通过后将公开展示</text>
+      <view class="success-actions">
+        <button class="btn btn-primary" bindtap="goBack">返回首页</button>
+        <button class="btn btn-outline" bindtap="resetForm">继续添加</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,91 @@
+<!-- pages/list/list.wxml - 球场列表页 -->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="list-search">
+    <view class="search-input-wrap">
+      <text class="search-icon"></text>
+      <input class="search-field" placeholder="搜索球场名称或地址"
+             value="{{keyword}}" bindinput="onSearch" confirm-type="search"/>
+      <view class="search-clear" wx:if="{{keyword}}" catchtap="onClear"><text></text></view>
+    </view>
+  </view>
+
+  <!-- 筛选栏 -->
+  <view class="list-filters">
+    <scroll-view class="filter-row" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="f-chip {{filterFree === true ? 'chip-on' : ''}}" bindtap="onFilterFree" data-free="{{true}}"> 免费</view>
+      <view class="f-chip {{filterFree === false ? 'chip-on' : ''}}" bindtap="onFilterFree" data-free="{{false}}"> 收费</view>
+      <view class="f-chip {{filterFree === null ? 'chip-on' : ''}}" bindtap="onFilterFree" data-free="all">全部</view>
+      <view class="f-divider"></view>
+      <view class="f-chip {{filterSport === item.key ? 'chip-on' : ''}}"
+            wx:for="{{sports}}" wx:key="key"
+            bindtap="onFilterSport" data-sport="{{item.key}}">
+        <view class="f-chip-dot sport-icon-{{item.iconClass}}">
+          <text>{{item.iconLetter}}</text>
+        </view>
+        <text>{{item.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 排序 + 计数 -->
+  <view class="list-sort-bar">
+    <text class="sort-count">共 {{sportsList.length}} 个球场</text>
+    <view class="sort-tabs">
+      <text class="sort-tab {{sortMode === 'distance' ? 'sort-active' : ''}}"
+            bindtap="onSort" data-mode="distance">距离</text>
+      <text class="sort-tab {{sortMode === 'rating' ? 'sort-active' : ''}}"
+            bindtap="onSort" data-mode="rating">评分</text>
+      <text class="sort-tab {{sortMode === 'free_first' ? 'sort-active' : ''}}"
+            bindtap="onSort" data-mode="free_first">免费优先</text>
+    </view>
+  </view>
+
+  <!-- 列表 -->
+  <scroll-view class="list-scroll" scroll-y enhanced show-scrollbar="{{false}}"
+               refresher-enabled="{{true}}" refresher-triggered="{{isRefreshing}}"
+               bindrefresherrefresh="onPullDownRefresh">
+
+    <!-- 下拉刷新 -->
+    <view class="refresh-tip" wx:if="{{isRefreshing}}" style="text-align:center;padding:20rpx;color:#999;">
+      <text>刷新中...</text>
+    </view>
+
+    <!-- 骨架屏加载态 -->
+    <view wx:if="{{loading}}" class="skeleton-wrap">
+      <view class="skeleton-card" wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="sk-left">
+          <view class="sk-circle sk-shimmer"></view>
+        </view>
+        <view class="sk-right">
+          <view class="sk-line sk-title sk-shimmer"></view>
+          <view class="sk-line sk-addr sk-shimmer"></view>
+          <view class="sk-line sk-tags sk-shimmer"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- court-card 公共组件 -->
+    <block wx:if="{{!loading}}">
+      <court-card wx:for="{{sportsList}}" wx:key="id"
+                  court="{{item}}"
+                  bind:detail="onCardDetail"
+                  bind:navigate="onCardNavigate">
+      </court-card>
+    </block>
+
+    <!-- 空状态 -->
+    <view class="empty" wx:if="{{sportsList.length === 0 && !isRefreshing && !loading}}">
+      <view class="empty-icon">
+        <view class="empty-circle">
+          <text class="empty-letter">球</text>
+        </view>
+        <view class="empty-wave"></view>
+      </view>
+      <text class="empty-title">没有找到球场</text>
+      <text class="empty-desc">换个筛选条件试试，或去贡献页添加新球场</text>
+    </view>
+
+    <view style="height: 40rpx;"></view>
+  </scroll-view>
+</view>

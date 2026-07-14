@@ -1,0 +1,55 @@
+<!-- components/court-card/court-card.wxml - 球场卡片公共组件 -->
+<view class="court-card {{court.free ? 'card-free' : 'card-paid'}}"
+      bindtap="onTap"
+      hover-class="card-hover">
+
+  <!-- 左侧图标区 -->
+  <view class="card-icon-area">
+    <view class="sport-icon sport-icon-lg sport-icon-{{iconClass}}">
+      <text>{{iconLetter}}</text>
+    </view>
+    <view class="card-type-tag {{court.free ? 'tag-green' : 'tag-orange'}}">
+      {{court.free ? '免费' : court.price}}
+    </view>
+  </view>
+
+  <!-- 主体信息 -->
+  <view class="card-body">
+    <view class="card-title-row">
+      <text class="card-title text-ellipsis">{{court.name}}</text>
+      <view class="card-rating" wx:if="{{court.rating}}">
+        <text class="ico-star ico-star-full"></text>
+        <text class="rating-value">{{court.rating}}</text>
+      </view>
+    </view>
+
+    <view class="card-address-row">
+      <text class="addr-dot">·</text>
+      <text class="card-address text-ellipsis">{{court.district || court.city}} · {{court.address}}</text>
+    </view>
+
+    <view class="card-meta-row">
+      <view class="card-distance">
+        <text class="ico ico-xs ico-dist"></text>
+        <text class="dist-value">{{court.distanceText || '--'}}</text>
+      </view>
+      <view class="card-hours" wx:if="{{court.hours}}">
+        <text class="ico ico-xs ico-clock"></text>
+        <text class="hours-value">{{court.hours}}</text>
+      </view>
+    </view>
+
+    <!-- 标签行 -->
+    <view class="card-tags" wx:if="{{court.tags && court.tags.length > 0}}">
+      <text class="tag tag-gray" wx:for="{{court.tags}}" wx:for-item="t" wx:key="*this"
+            wx:if="{{index < 3}}">{{t}}</text>
+      <text class="tag tag-gray" wx:if="{{court.tags.length > 3}}">+{{court.tags.length - 3}}</text>
+    </view>
+  </view>
+
+  <!-- 导航快捷按钮 -->
+  <view class="card-nav-btn" catchtap="onNavTap">
+    <text class="ico ico-sm ico-nav nav-ico"></text>
+    <text class="nav-text">导航</text>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "getMapKey",
+  "version": "1.0.0",
+  "description": "安全下发腾讯地图 Key",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,225 @@
+/* pages/list/list.wxss - 列表页样式 */
+
+.container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+/* 搜索栏 */
+.list-search {
+  padding: 16rpx 24rpx;
+  background: #fff;
+}
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  background: var(--color-bg);
+  border-radius: 36rpx;
+  padding: 0 24rpx;
+  gap: 12rpx;
+}
+.search-icon { font-size: 28rpx; color: var(--color-text-hint); flex-shrink: 0; }
+.search-field {
+  flex: 1;
+  height: 72rpx;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.search-clear {
+  width: 36rpx; height: 36rpx;
+  border-radius: 50%;
+  background: #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: #fff;
+}
+
+/* 筛选栏 */
+.list-filters {
+  padding: 0 24rpx 16rpx;
+  background: #fff;
+  border-bottom: 1rpx solid var(--color-border-light);
+}
+.filter-row {
+  display: flex;
+  white-space: nowrap;
+}
+.f-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 56rpx;
+  padding: 0 24rpx;
+  margin-right: 12rpx;
+  background: var(--color-bg);
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  gap: 8rpx;
+}
+.f-chip.chip-on {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+/* 筛选条运动类型小圆点 */
+.f-chip-dot {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16rpx;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.chip-on .f-chip-dot {
+  box-shadow: 0 0 0 2rpx rgba(255,255,255,0.5);
+}
+.f-divider {
+  display: inline-block;
+  width: 2rpx;
+  height: 32rpx;
+  background: #e0e0e0;
+  margin: 0 6rpx;
+  align-self: center;
+}
+
+/* 排序栏 */
+.list-sort-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background: #fff;
+}
+.sort-count {
+  font-size: 24rpx;
+  color: var(--color-text-hint);
+}
+.sort-tabs {
+  display: flex;
+  gap: 4rpx;
+}
+.sort-tab {
+  padding: 8rpx 20rpx;
+  font-size: 24rpx;
+  color: var(--color-text-hint);
+  border-radius: var(--radius-round);
+}
+.sort-tab.sort-active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 滚动区域 */
+.list-scroll {
+  flex: 1;
+  padding: 16rpx 24rpx;
+}
+
+/* 球场卡片由 court-card 组件渲染 */
+
+/* 空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 100rpx 40rpx 80rpx;
+}
+.empty-icon {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+  margin-bottom: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-circle {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary-light), #E8F8EE);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+.empty-letter {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: var(--color-primary);
+  opacity: 0.5;
+}
+.empty-wave {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  border: 3rpx solid var(--color-primary);
+  opacity: 0.15;
+  animation: emptyPulse 2s ease-out infinite;
+}
+@keyframes emptyPulse {
+  0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.3; }
+  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+}
+.empty-title {
+  font-size: 30rpx;
+  color: var(--color-text);
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+.empty-desc {
+  font-size: 26rpx;
+  color: var(--color-text-hint);
+  text-align: center;
+}
+
+/* ===== 骨架屏 ===== */
+.skeleton-wrap { padding: 8rpx 0; }
+.skeleton-card {
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  margin-bottom: 16rpx;
+}
+.sk-left { flex-shrink: 0; }
+.sk-circle {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: #f0f0f0;
+}
+.sk-right { flex: 1; display: flex; flex-direction: column; gap: 16rpx; }
+.sk-line {
+  height: 28rpx;
+  border-radius: 6rpx;
+  background: #f0f0f0;
+}
+.sk-title { width: 60%; height: 32rpx; }
+.sk-addr { width: 85%; }
+.sk-tags { width: 45%; }
+.sk-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

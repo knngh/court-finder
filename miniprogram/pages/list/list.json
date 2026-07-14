@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "court-card": "/components/court-card/court-card"
+  },
+  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "球场列表"
+}

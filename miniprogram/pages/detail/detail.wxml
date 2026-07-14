@@ -1,0 +1,203 @@
+<!-- pages/detail/detail.wxml - 球场详情页 -->
+<view class="container" wx:if="{{court}}">
+  <!-- 顶部地图 -->
+  <view class="hero-map">
+    <map latitude="{{court.lat}}" longitude="{{court.lng}}"
+         markers="{{markers}}" scale="15"
+         show-location="{{true}}"
+         style="width:100%;height:100%;"></map>
+    <view class="back-btn" bindtap="goBack"><text class="ico ico-md ico-back"></text></view>
+  </view>
+
+  <!-- 头部信息 -->
+  <view class="hero-info">
+    <view class="hero-icon-row">
+      <view class="sport-icon sport-icon-lg sport-icon-{{iconClass || 'other'}}">
+        <text>{{iconLetter || '球'}}</text>
+      </view>
+      <view class="hero-badges">
+        <view class="hero-badge {{court.free ? 'badge-free' : 'badge-paid'}}">
+          {{court.free ? '免费开放' : court.price}}
+        </view>
+        <view class="hero-badge badge-status {{court.status === 'busy' ? 'status-busy' : 'status-open'}}">
+          {{court.status === 'busy' ? '人气火爆' : '正常开放'}}
+        </view>
+      </view>
+    </view>
+    <text class="hero-name">{{court.name}}</text>
+    <view class="hero-rating-row">
+      <view class="stars-row">
+        <view class="star-wrap" wx:for="{{starList}}" wx:key="index">
+          <text class="star full-star" wx:if="{{item === 'full'}}">★</text>
+          <view class="star-half-wrap" wx:elif="{{item === 'half'}}">
+            <text class="star empty-star">★</text>
+            <text class="star full-star star-half-clip">★</text>
+          </view>
+          <text class="star empty-star" wx:else>★</text>
+        </view>
+      </view>
+      <text class="rating-num">{{court.rating}}</text>
+      <text class="rating-text">分</text>
+      <text class="rating-divider">|</text>
+      <text class="distance-tag">距您 {{court.distanceText || '未知'}}</text>
+    </view>
+  </view>
+
+  <!-- 球场图片 -->
+  <view class="hero-banner-wrap">
+    <image class="hero-banner" src="{{courtImage}}" mode="aspectFill" wx:if="{{courtImage}}" />
+    <view class="hero-banner-mask"></view>
+    <text class="hero-banner-tag">{{court.free ? '免费开放' : (court.price || '收费')}}</text>
+  </view>
+
+  <!-- 详细信息 -->
+  <view class="detail-card">
+    <view class="card-section">
+      <view class="section-title"><text class="section-icon ico ico-xs ico-loc"></text><text>基本信息</text></view>
+      <view class="info-rows">
+        <view class="info-row">
+          <view class="info-left"><text class="ico ico-xs ico-loc info-ico"></text><text class="info-label">详细地址</text></view>
+          <text class="info-value text-ellipsis">{{court.city}} {{court.district}} {{court.address}}</text>
+        </view>
+        <view class="info-row">
+          <view class="info-left"><text class="ico ico-xs ico-clock info-ico"></text><text class="info-label">开放时间</text></view>
+          <text class="info-value">{{court.hours}}</text>
+        </view>
+        <view class="info-row">
+          <view class="info-left"><text class="info-label-icon">¥</text><text class="info-label">收费标准</text></view>
+          <text class="info-value {{court.free ? 'free-highlight' : ''}}">{{court.feeDesc || court.price}}</text>
+        </view>
+        <view class="info-row">
+          <view class="info-left"><text class="info-label-icon">{{court.indoor ? '室' : '外'}}</text><text class="info-label">场地类型</text></view>
+          <text class="info-value">{{court.indoor ? '室内场馆' : '室外场地'}}</text>
+        </view>
+        <view class="info-row">
+          <view class="info-left"><text class="info-label-icon">{{court.hasLight ? '灯' : '暗'}}</text><text class="info-label">夜间灯光</text></view>
+          <text class="info-value">{{court.hasLight ? '有灯光（可夜间使用）' : '无灯光'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-divider"></view>
+
+    <!-- 标签 -->
+    <view class="card-section" wx:if="{{court.tags && court.tags.length > 0}}">
+      <view class="section-title"><text class="section-icon ico ico-xs ico-check"></text><text>场地标签</text></view>
+      <view class="tags-wrap">
+        <text class="tag tag-blue" wx:for="{{court.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <view class="section-divider" wx:if="{{court.review}}"></view>
+
+    <!-- 用户评价 -->
+    <view class="card-section">
+      <view class="section-title">
+        <text class="section-icon ico ico-xs ico-heart"></text>
+        <text>用户评价</text>
+        <text class="review-count" wx:if="{{reviews.length > 0}}">({{reviews.length}})</text>
+      </view>
+
+      <!-- 默认评价（来自球场数据） -->
+      <view class="review-box" wx:if="{{court.review}}">
+        <text class="review-text">"{{court.review}}"</text>
+        <text class="review-source">— 初始评价</text>
+      </view>
+
+      <!-- UGC 评价列表 -->
+      <view class="review-item" wx:for="{{reviews}}" wx:key="id">
+        <view class="review-header">
+          <view class="review-stars">
+            <text class="review-star-full" wx:for="{{item.starCount}}" wx:for-item="s" wx:key="*this">★</text>
+          </view>
+          <text class="review-time">{{item.timeText}}</text>
+        </view>
+        <text class="review-content" wx:if="{{item.text}}">{{item.text}}</text>
+      </view>
+
+      <!-- 空评价 -->
+      <view class="review-empty" wx:if="{{!court.review && reviews.length === 0}}">
+        <text class="review-empty-text">暂无评价，来写第一条吧</text>
+      </view>
+
+      <!-- 写评价按钮 -->
+      <view class="review-write-btn" bindtap="showReviewForm">
+        <text class="review-write-text">写评价</text>
+      </view>
+    </view>
+
+    <view class="section-divider"></view>
+    <view class="source-info">
+      <text>数据来源：全民健身服务平台 (cnsdc.org.cn)</text>
+    </view>
+  </view>
+
+  <!-- 评价弹窗 -->
+  <view class="review-modal" wx:if="{{showReview}}" catchtap="hideReviewForm">
+    <view class="review-modal-card" catchtap="">
+      <text class="review-modal-title">写评价</text>
+      <view class="review-modal-stars">
+        <text class="review-modal-star {{reviewRating >= item ? 'review-modal-star-on' : ''}}"
+              wx:for="{{[1,2,3,4,5]}}" wx:key="*this"
+              bindtap="setReviewRating" data-val="{{item}}">★</text>
+      </view>
+      <textarea class="review-modal-input"
+                placeholder="分享你的球场体验（选填）"
+                value="{{reviewText}}" bindinput="onReviewInput"
+                maxlength="200" auto-height/>
+      <view class="review-modal-actions">
+        <view class="review-modal-cancel" bindtap="hideReviewForm">取消</view>
+        <view class="review-modal-submit {{reviewRating > 0 ? '' : 'disabled'}}"
+              bindtap="submitReview">提交</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-actions">
+    <view class="quick-action" bindtap="doCheckin">
+      <text class="ico ico-sm ico-check qa-ico qa-check"></text>
+      <text class="qa-text">打卡({{checkinCount}})</text>
+    </view>
+    <view class="quick-action" bindtap="reportError">
+      <text class="ico ico-sm ico-flag qa-ico"></text>
+      <text class="qa-text">信息纠错</text>
+    </view>
+    <view class="quick-action" bindtap="toggleFavorite">
+      <text class="ico ico-sm {{isFavorited ? 'ico-heart-fill' : 'ico-heart'}} qa-ico"></text>
+      <text class="qa-text">{{isFavorited ? '已收藏' : '收藏球场'}}</text>
+    </view>
+  </view>
+
+  <view style="height: 160rpx;"></view>
+
+  <!-- 固定底栏 -->
+  <view class="fixed-bottom safe-bottom">
+    <button class="bottom-btn bottom-nav-btn" bindtap="openMapNav">
+      <text class="ico ico-sm ico-nav bottom-nav-ico"></text>
+      <text>导航前往</text>
+    </button>
+    <button class="bottom-btn bottom-share-btn" open-type="share">
+      <text class="ico ico-sm ico-share bottom-share-ico"></text>
+      <text>分享球友</text>
+    </button>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{!court && !loadFailed}}">
+  <view class="loading-spinner"></view>
+  <text>加载球场信息...</text>
+</view>
+
+<view class="not-found" wx:if="{{!court && loadFailed}}">
+  <view class="not-found-icon-wrap">
+    <view class="sport-icon sport-icon-lg sport-icon-other">
+      <text>球</text>
+    </view>
+  </view>
+  <text class="not-found-title">未找到该球场</text>
+  <text class="not-found-desc">球场信息可能已下架或不存在</text>
+  <view class="not-found-btn" bindtap="goBack">
+    <text>返回上一页</text>
+  </view>
+</view>

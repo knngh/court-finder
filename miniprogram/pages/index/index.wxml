@@ -1,0 +1,182 @@
+<!-- pages/index/index.wxml - 首页：全屏地图 + 底部抽屉 -->
+<view class="page">
+  <!-- ===== 全屏地图 ===== -->
+  <map id="courtMap"
+       class="full-map {{drawerState === 'full' ? 'map-shrink' : ''}}"
+       latitude="{{latitude}}"
+       longitude="{{longitude}}"
+       scale="{{scale}}"
+       markers="{{markers}}"
+       bindmarkertap="onMarkerTap"
+       show-location="{{true}}"
+       show-compass="{{true}}"
+       enable-zoom="{{true}}"
+       enable-scroll="{{true}}"
+       enable-rotate="{{false}}"
+       bindregionchange="onRegionChange">
+  </map>
+
+  <!-- ===== 顶部悬浮层 ===== -->
+  <view class="top-overlay {{drawerState === 'full' ? 'overlay-hidden' : ''}}">
+    <view class="search-box" bindtap="onSearchFocus">
+      <text class="ico ico-sm ico-search search-ico"></text>
+      <input class="search-input" placeholder="搜索球场名称或地址"
+             value="{{searchKeyword}}" bindinput="onSearchInput"
+             confirm-type="search" placeholder-class="search-ph"
+             focus="{{searchFocused}}" bindfocus="onSearchFocus" bindblur="onSearchBlur"/>
+      <view class="search-clear" wx:if="{{searchKeyword}}" catchtap="onClearSearch">
+        <text></text>
+      </view>
+    </view>
+
+    <view class="result-summary" wx:if="{{courtList.length > 0 && !searchFocused}}">
+      <view class="summary-left">
+        <text class="summary-count">{{courtList.length}}</text>
+        <text class="summary-label">个球场</text>
+        <view class="summary-badge {{filterFree ? 'badge-free' : 'badge-all'}}" bindtap="toggleFreeFilter">
+          {{filterFree ? '免费' : '全部'}}
+        </view>
+      </view>
+      <view class="summary-right" wx:if="{{searchKeyword}}">
+        <text class="summary-keyword">"{{searchKeyword}}"</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 筛选悬浮条 ===== -->
+  <view class="filter-float {{drawerState === 'full' ? 'overlay-hidden' : ''}}" wx:if="{{!searchFocused}}">
+    <scroll-view class="filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="filter-chip {{filterSport === '' ? 'chip-active' : ''}}"
+            bindtap="onFilterSport" data-sport="">全部类型</view>
+      <view class="filter-chip {{filterSport === item.key ? 'chip-active' : ''}}"
+            wx:for="{{sportTypes}}" wx:key="key"
+            bindtap="onFilterSport" data-sport="{{item.key}}">
+        <view class="chip-sport-dot sport-icon-{{item.iconClass}}">
+          <text>{{item.iconLetter}}</text>
+        </view>
+        <text>{{item.name}}</text>
+      </view>
+    </scroll-view>
+    <view class="filter-divider"></view>
+    <view class="filter-city-btn {{filterCity !== '全部' ? 'chip-active' : ''}}"
+          bindtap="toggleCityFilter">
+      <text> {{filterCity === '全部' ? '全城' : filterCity}}</text>
+      <text class="arrow"></text>
+    </view>
+  </view>
+
+  <!-- 城市选择 -->
+  <view class="city-panel {{cityFilterExpanded ? 'panel-show' : ''}}" wx:if="{{cityFilterExpanded}}">
+    <view class="city-panel-mask" bindtap="toggleCityFilter"></view>
+    <view class="city-panel-body safe-bottom">
+      <view class="city-panel-title">选择城市</view>
+      <view class="city-grid">
+        <view class="city-item {{filterCity === '全部' ? 'city-active' : ''}}"
+              bindtap="onFilterCity" data-city="全部">全部</view>
+        <view class="city-item {{filterCity === city ? 'city-active' : ''}}"
+              wx:for="{{cities}}" wx:key="*this"
+              bindtap="onFilterCity" data-city="{{city}}">{{city}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 底部抽屉面板 ===== -->
+  <view class="bottom-drawer {{drawerState}}">
+    <view class="drawer-handle"
+          bindtouchstart="onDrawerTouchStart"
+          bindtouchmove="onDrawerTouchMove"
+          bindtouchend="onDrawerTouchEnd">
+      <view class="handle-bar"></view>
+    </view>
+
+    <view class="drawer-header">
+      <view class="drawer-title-row">
+        <text class="drawer-title">附近球场</text>
+        <view class="drawer-sort" bindtap="cycleSortMode">
+          <text>{{sortLabel}}</text>
+          <text class="sort-arrow"></text>
+        </view>
+      </view>
+      <view class="drawer-stats">
+        <text class="stats-free"> {{stats.freeCount}}个免费</text>
+        <text class="stats-dot">·</text>
+        <text class="stats-paid"> {{stats.paidCount}}个收费</text>
+      </view>
+    </view>
+
+    <!-- 列表区域 -->
+    <scroll-view class="drawer-list" scroll-y enhanced
+                 show-scrollbar="{{false}}">
+
+      <!-- 下拉刷新提示 -->
+      <view class="refresh-tip" wx:if="{{isRefreshing}}">
+        <view class="loading-dot"></view>
+        <text>刷新中...</text>
+      </view>
+
+      <!-- 搜索结果 -->
+      <view class="search-tip" wx:if="{{searchKeyword && courtList.length > 0}}">
+        <text>搜索 "{{searchKeyword}}" 找到 {{courtList.length}} 个球场</text>
+      </view>
+
+      <!-- court-card 公共组件 -->
+      <court-card wx:for="{{courtList}}" wx:key="id"
+                  court="{{item}}"
+                  bind:detail="onCardDetail"
+                  bind:navigate="onCardNavigate">
+      </court-card>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{courtList.length === 0 && !loading}}">
+        <view class="empty-img">
+          <view class="empty-circle-icon">
+            <text class="empty-letter-icon">球</text>
+          </view>
+        </view>
+        <text class="empty-title">附近暂无符合条件的球场</text>
+        <text class="empty-desc">换个筛选条件试试，或者去贡献新球场</text>
+        <view class="empty-btn" bindtap="onFilterAll"><text>查看全部球场</text></view>
+      </view>
+
+      <!-- 加载中 -->
+      <view class="loading-state" wx:if="{{loading}}">
+        <view class="loading-dot"></view>
+        <text>正在搜索附近球场...</text>
+      </view>
+
+      <view style="height: 40rpx;"></view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 定位按钮 ===== -->
+  <view class="locate-btn {{drawerState === 'full' ? 'locate-shift' : ''}}" bindtap="moveToMyLocation">
+    <text class="ico ico-sm ico-loc locate-ico"></text>
+  </view>
+
+  <!-- ===== 列表按钮 ===== -->
+  <view class="list-toggle-btn" wx:if="{{drawerState === 'peek'}}" bindtap="expandDrawer">
+    <view class="toggle-inner">
+      <text class="ico ico-xs ico-sort toggle-ico"></text>
+      <text class="toggle-text">列表</text>
+      <view class="toggle-badge">{{courtList.length}}</view>
+    </view>
+  </view>
+
+  <!-- ===== 隐私协议弹窗（首次启动） ===== -->
+  <view class="privacy-mask" wx:if="{{showPrivacy}}">
+    <view class="privacy-card">
+      <view class="privacy-title">隐私政策提示</view>
+      <view class="privacy-body">
+        <text>为向您提供球场查询与导航服务，本小程序需要使用您的</text>
+        <text class="privacy-strong">位置信息</text>
+        <text>。我们非常重视您的隐私保护，详情请阅读</text>
+        <text class="privacy-link" bindtap="openPrivacy">《隐私保护指引》</text>
+        <text>。</text>
+      </view>
+      <view class="privacy-actions">
+        <view class="privacy-btn privacy-disagree" bindtap="disagreePrivacy">暂不使用</view>
+        <view class="privacy-btn privacy-agree" bindtap="agreePrivacy">同意并使用</view>
+      </view>
+    </view>
+  </view>
+</view>
