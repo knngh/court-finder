@@ -1,6 +1,7 @@
 // pages/detail/detail.js
 const courts = require('../../utils/courts.js')
 const storage = require('../../utils/storage.js')
+const courtStatus = require('../../utils/courtStatus.js')
 
 Page({
   data: {
@@ -11,6 +12,28 @@ Page({
     loadFailed: false,
     iconClass: 'other',
     iconLetter: '球',
+    statusSummary: null,
+    showStatusReport: false,
+    statusSubmitting: false,
+    selectedLiveStatus: 'open',
+    selectedCrowdLevel: 'moderate',
+    selectedLightsOn: 'unknown',
+    liveStatusOptions: [
+      { key: 'open', text: '可打' },
+      { key: 'closed', text: '不可打' },
+      { key: 'unknown', text: '不确定' }
+    ],
+    crowdLevelOptions: [
+      { key: 'quiet', text: '人少' },
+      { key: 'moderate', text: '适中' },
+      { key: 'busy', text: '人多' },
+      { key: 'unknown', text: '不确定' }
+    ],
+    lightOptions: [
+      { key: 'on', text: '已开' },
+      { key: 'off', text: '未开' },
+      { key: 'unknown', text: '不确定' }
+    ],
     checkinCount: 0,
     reviews: [],
     showReview: false,
@@ -52,6 +75,7 @@ Page({
 
       this.setData({
         court: Object.assign({}, court, { distanceText }),
+        statusSummary: courtStatus.buildCourtStatusSummary(court),
         courtImage: courts.getCourtImage(court),
         starList: starList,
         iconClass: iconInfo.cls,
@@ -124,6 +148,102 @@ Page({
         })
       }
     })
+  },
+
+  // ===== 现场场况 =====
+  showStatusReport() {
+    const summary = this.data.statusSummary || {}
+    this.setData({
+      showStatusReport: true,
+      selectedLiveStatus: summary.liveStatus || 'open',
+      selectedCrowdLevel: summary.crowdLevel || 'moderate',
+      selectedLightsOn: summary.lightsOn === true ? 'on' : summary.lightsOn === false ? 'off' : 'unknown'
+    })
+  },
+
+  hideStatusReport() {
+    if (this.data.statusSubmitting) return
+    this.setData({ showStatusReport: false })
+  },
+
+  selectLiveStatus(e) {
+    this.setData({ selectedLiveStatus: e.currentTarget.dataset.key })
+  },
+
+  selectCrowdLevel(e) {
+    this.setData({ selectedCrowdLevel: e.currentTarget.dataset.key })
+  },
+
+  selectLightsOn(e) {
+    this.setData({ selectedLightsOn: e.currentTarget.dataset.key })
+  },
+
+  parseLightsOn(key) {
+    if (key === 'on') return true
+    if (key === 'off') return false
+    return null
+  },
+
+  getCurrentLocationSafe() {
+    return new Promise((resolve) => {
+      const cached = getApp().globalData.userLocation
+      if (cached && Number.isFinite(Number(cached.lat)) && Number.isFinite(Number(cached.lng))) {
+        resolve({ lat: Number(cached.lat), lng: Number(cached.lng) })
+        return
+      }
+      if (typeof wx === 'undefined' || !wx.getLocation) {
+        resolve(null)
+        return
+      }
+      wx.getLocation({
+        type: 'gcj02',
+        success: (res) => {
+          const lat = Number(res.latitude)
+          const lng = Number(res.longitude)
+          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            getApp().globalData.userLocation = { lat, lng }
+            resolve({ lat, lng })
+          } else {
+            resolve(null)
+          }
+        },
+        fail: () => resolve(null)
+      })
+    })
+  },
+
+  async submitStatusReport() {
+    if (this.data.statusSubmitting) return
+    const c = this.data.court
+    if (!c) return
+
+    this.setData({ statusSubmitting: true })
+    const report = {
+      courtId: c.id,
+      liveStatus: this.data.selectedLiveStatus,
+      crowdLevel: this.data.selectedCrowdLevel,
+      lightsOn: this.parseLightsOn(this.data.selectedLightsOn)
+    }
+
+    const userLocation = await this.getCurrentLocationSafe()
+    if (userLocation) report.userLocation = userLocation
+
+    const result = await courts.syncReportCourtStatus(report)
+    if (result.code === 0) {
+      const latestCourt = courts.getCourtById(c.id) || Object.assign({}, c, result.status || {})
+      const nextCourt = Object.assign({}, latestCourt, { distanceText: c.distanceText })
+      this.setData({
+        court: nextCourt,
+        statusSummary: courtStatus.buildCourtStatusSummary(nextCourt),
+        showStatusReport: false,
+        statusSubmitting: false
+      })
+      getApp().globalData.homeDirty = true
+      wx.showToast({ title: '场况已更新', icon: 'success' })
+    } else {
+      this.setData({ statusSubmitting: false })
+      wx.showToast({ title: result.msg || '提交失败', icon: 'none' })
+    }
   },
 
   // 打卡

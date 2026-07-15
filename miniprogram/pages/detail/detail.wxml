@@ -19,8 +19,8 @@
         <view class="hero-badge {{court.free ? 'badge-free' : 'badge-paid'}}">
           {{court.free ? '免费开放' : court.price}}
         </view>
-        <view class="hero-badge badge-status {{court.status === 'busy' ? 'status-busy' : 'status-open'}}">
-          {{court.status === 'busy' ? '人气火爆' : '正常开放'}}
+        <view class="hero-badge badge-status {{statusSummary && statusSummary.liveStatus !== 'unknown' ? statusSummary.liveStatusClass : (court.status === 'busy' ? 'status-busy' : 'status-open')}}">
+          {{statusSummary && statusSummary.liveStatus !== 'unknown' ? statusSummary.liveStatusText : (court.status === 'busy' ? '人气火爆' : '正常开放')}}
         </view>
       </view>
     </view>
@@ -75,6 +75,45 @@
           <view class="info-left"><text class="info-label-icon">{{court.hasLight ? '灯' : '暗'}}</text><text class="info-label">夜间灯光</text></view>
           <text class="info-value">{{court.hasLight ? '有灯光（可夜间使用）' : '无灯光'}}</text>
         </view>
+      </view>
+    </view>
+
+    <view class="section-divider"></view>
+
+    <!-- 现场场况 -->
+    <view class="card-section status-section" wx:if="{{statusSummary}}">
+      <view class="section-title status-title">
+        <view class="section-title-left">
+          <text class="section-icon ico ico-xs ico-check"></text>
+          <text>现场场况</text>
+        </view>
+        <text class="status-fresh-pill {{statusSummary.isFresh ? 'fresh' : 'stale'}}">{{statusSummary.freshnessText}}</text>
+      </view>
+
+      <view class="status-summary-row">
+        <view class="status-primary {{statusSummary.liveStatusClass}}">
+          <text class="status-kicker">当前</text>
+          <text class="status-primary-text">{{statusSummary.liveStatusText}}</text>
+        </view>
+        <view class="status-meta-list">
+          <view class="status-meta-item">
+            <text class="status-meta-label">人流</text>
+            <text class="status-meta-value">{{statusSummary.crowdLevelText}}</text>
+          </view>
+          <view class="status-meta-item">
+            <text class="status-meta-label">灯光</text>
+            <text class="status-meta-value">{{statusSummary.lightsText}}</text>
+          </view>
+          <view class="status-meta-item">
+            <text class="status-meta-label">可信度</text>
+            <text class="status-meta-value">{{statusSummary.verificationCountText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="status-report-btn" bindtap="showStatusReport">
+        <text class="ico ico-xs ico-flag status-report-ico"></text>
+        <text>我在现场，更新场况</text>
       </view>
     </view>
 
@@ -149,6 +188,52 @@
         <view class="review-modal-cancel" bindtap="hideReviewForm">取消</view>
         <view class="review-modal-submit {{reviewRating > 0 ? '' : 'disabled'}}"
               bindtap="submitReview">提交</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 现场场况弹窗 -->
+  <view class="status-modal" wx:if="{{showStatusReport}}" catchtap="hideStatusReport">
+    <view class="status-modal-card" catchtap="">
+      <text class="status-modal-title">更新现场场况</text>
+
+      <view class="status-field">
+        <text class="status-field-label">当前能否打球</text>
+        <view class="status-segment">
+          <view class="status-segment-option {{selectedLiveStatus === item.key ? 'active' : ''}}"
+                wx:for="{{liveStatusOptions}}" wx:key="key"
+                bindtap="selectLiveStatus" data-key="{{item.key}}">
+            <text>{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="status-field">
+        <text class="status-field-label">现场人流</text>
+        <view class="status-segment">
+          <view class="status-segment-option {{selectedCrowdLevel === item.key ? 'active' : ''}}"
+                wx:for="{{crowdLevelOptions}}" wx:key="key"
+                bindtap="selectCrowdLevel" data-key="{{item.key}}">
+            <text>{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="status-field">
+        <text class="status-field-label">夜间灯光</text>
+        <view class="status-segment">
+          <view class="status-segment-option {{selectedLightsOn === item.key ? 'active' : ''}}"
+                wx:for="{{lightOptions}}" wx:key="key"
+                bindtap="selectLightsOn" data-key="{{item.key}}">
+            <text>{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="status-modal-actions">
+        <view class="status-cancel-btn" bindtap="hideStatusReport">取消</view>
+        <button class="status-submit-btn" loading="{{statusSubmitting}}" disabled="{{statusSubmitting}}"
+                bindtap="submitStatusReport">{{statusSubmitting ? '提交中' : '提交'}}</button>
       </view>
     </view>
   </view>
