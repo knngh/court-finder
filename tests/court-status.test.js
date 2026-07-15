@@ -87,6 +87,15 @@ test('status report validation rejects invalid enum and coordinates', () => {
   }), { ok: false, msg: '定位坐标无效' })
 })
 
+test('status report validation requires location for on-site reports', () => {
+  assert.deepEqual(validateStatusReportInput({
+    courtId: '1',
+    liveStatus: 'open',
+    crowdLevel: 'quiet',
+    lightsOn: null
+  }), { ok: false, msg: '需要定位后更新场况' })
+})
+
 test('distance helper returns meters for on-site verification', () => {
   const meters = calcDistanceMeters(22.549, 114.078, 22.55, 114.079)
   assert.ok(meters > 150 && meters < 153)

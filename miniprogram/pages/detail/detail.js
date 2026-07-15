@@ -226,7 +226,12 @@ Page({
     }
 
     const userLocation = await this.getCurrentLocationSafe()
-    if (userLocation) report.userLocation = userLocation
+    if (!userLocation) {
+      this.setData({ statusSubmitting: false })
+      wx.showToast({ title: '需要定位后更新', icon: 'none' })
+      return
+    }
+    report.userLocation = userLocation
 
     const result = await courts.syncReportCourtStatus(report)
     if (result.code === 0) {

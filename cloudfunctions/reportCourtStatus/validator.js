@@ -48,17 +48,26 @@ function validateStatusReportInput(event = {}) {
     return { ok: false, msg: '灯光状态无效' }
   }
 
-  const value = { courtId, liveStatus, crowdLevel, lightsOn }
-  if (isPlainObject(input.userLocation)) {
-    const lat = Number(input.userLocation.lat)
-    const lng = Number(input.userLocation.lng)
-    if (!isValidCoordinate(lat, lng)) {
-      return { ok: false, msg: '定位坐标无效' }
-    }
-    value.userLocation = { lat, lng }
+  if (!isPlainObject(input.userLocation)) {
+    return { ok: false, msg: '需要定位后更新场况' }
   }
 
-  return { ok: true, value }
+  const lat = Number(input.userLocation.lat)
+  const lng = Number(input.userLocation.lng)
+  if (!isValidCoordinate(lat, lng)) {
+    return { ok: false, msg: '定位坐标无效' }
+  }
+
+  return {
+    ok: true,
+    value: {
+      courtId,
+      liveStatus,
+      crowdLevel,
+      lightsOn,
+      userLocation: { lat, lng }
+    }
+  }
 }
 
 module.exports = {

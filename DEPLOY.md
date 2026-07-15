@@ -41,7 +41,7 @@
 - `addCourt` 云函数对文本走 `msgSecCheck`、图片走 `imgSecCheck`，不通过直接拒绝
 - 审核通过前 `status='pending'`，`queryCourts` 默认不返回（前端 `queryCourts` 也已过滤）
 - `queryCourts` 只有 `ADMIN_OPENIDS` 中的管理员可通过 `includePending` 查看待审核数据
-- `reportCourtStatus` 只接受 `liveStatus/crowdLevel/lightsOn/userLocation`，openid、时间与统计字段由云端生成
+- `reportCourtStatus` 只接受 `liveStatus/crowdLevel/lightsOn/userLocation`，必须授权定位并通过 800m 距离校验；openid、时间与统计字段由云端生成
 
 ### A4 隐私合规
 - `pages/privacy/privacy` 为隐私保护指引页
