@@ -186,11 +186,6 @@ Page({
 
   getCurrentLocationSafe() {
     return new Promise((resolve) => {
-      const cached = getApp().globalData.userLocation
-      if (cached && Number.isFinite(Number(cached.lat)) && Number.isFinite(Number(cached.lng))) {
-        resolve({ lat: Number(cached.lat), lng: Number(cached.lng) })
-        return
-      }
       if (typeof wx === 'undefined' || !wx.getLocation) {
         resolve(null)
         return
