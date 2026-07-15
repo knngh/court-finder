@@ -7,19 +7,29 @@
 - 在 `miniprogram/app.js` 把 `env: 'YOUR_CLOUD_ENV_ID'` 改为你的环境 ID
 
 ### 2. 部署云函数
-右键 `cloudfunctions/queryCourts`、`addCourt`、`getMapKey`、`getOpenId`、`initData`
+右键 `cloudfunctions/queryCourts`、`addCourt`、`reportCourtStatus`、`getMapKey`、`getOpenId`、`initData`
 分别「上传并部署：云端安装依赖」。
 
-### 3. 创建云数据库集合
-控制台 → 数据库 → 新建集合 `courts`。
-
-### 4. 导入种子数据
-- 方式 A：在 `cloudfunctions/initData/` 放入 `seed.json`（已生成 36 条），调用 `initData`
-- 方式 B：`wx.cloud.callFunction({ name: 'initData', data: { courts: [...] } })`
-- 字段：`_id, name, type, lat, lng, free, price, feeDesc, rating, address, city, district, hours, review, tags, status, indoor, hasLight, images, source`
-
-### 5. 配置地图 Key 代理（A2 安全）
+### 3. 配置云函数环境变量
+- 控制台 → 云函数 `queryCourts`、`initData` → 配置 → 环境变量 → 新增 `ADMIN_OPENIDS=管理员openid1,管理员openid2`
+- `ADMIN_OPENIDS` 用于查看待审核球场与执行初始化导入；未配置时普通用户无法读取 `pending` 数据，也无法调用 `initData`
 - 控制台 → 云函数 `getMapKey` → 配置 → 环境变量 → 新增 `MAP_KEY=你的腾讯地图Key`
+
+### 4. 创建云数据库集合
+控制台 → 数据库 → 新建集合：
+- `courts`：球场主数据与当前实时场况摘要
+- `court_status_reports`：用户现场场况上报流水
+
+建议索引：
+- `courts`：`status`、`type`、`city`
+- `court_status_reports`：`courtId + createdBy + createTime`（用于同一用户同一球场 5 分钟限频）
+
+### 5. 导入种子数据
+- 方式 A：在 `cloudfunctions/initData/` 放入 `seed.json`（已生成 36 条），调用 `initData`
+- 方式 B：管理员调用 `wx.cloud.callFunction({ name: 'initData', data: { courts: [...] } })`
+- 字段：`_id, name, type, lat, lng, free, price, feeDesc, rating, address, city, district, hours, review, tags, status, liveStatus, crowdLevel, lightsOn, verifiedAt, verificationCount, indoor, hasLight, images, source`
+
+### 6. 配置地图 Key 代理（A2 安全）
 - 前端不再硬编码 Key；如需前端直连，仍保留 `app.js` 的 Key 作为兜底
 - 腾讯地图 Key 申请：https://lbs.qq.com （勾选「微信小程序」并填 AppID）
 
@@ -30,6 +40,8 @@
 ### A3 内容安全（已内置）
 - `addCourt` 云函数对文本走 `msgSecCheck`、图片走 `imgSecCheck`，不通过直接拒绝
 - 审核通过前 `status='pending'`，`queryCourts` 默认不返回（前端 `queryCourts` 也已过滤）
+- `queryCourts` 只有 `ADMIN_OPENIDS` 中的管理员可通过 `includePending` 查看待审核数据
+- `reportCourtStatus` 只接受 `liveStatus/crowdLevel/lightsOn/userLocation`，openid、时间与统计字段由云端生成
 
 ### A4 隐私合规
 - `pages/privacy/privacy` 为隐私保护指引页
@@ -65,6 +77,8 @@
 - [ ] 免费/收费筛选、运动类型、城市筛选均生效
 - [ ] 贡献页地图选点 → 提交 → 首页刷新出现新球场
 - [ ] 详情页导航跳转微信地图正常
+- [ ] 详情页「现场场况」可提交，提交后状态、新鲜度与核验次数刷新
+- [ ] 授权定位后，距球场 800m 外提交现场场况会被云函数拒绝
 - [ ] 收藏/打卡/评价本地持久化（删除重进仍在）
 - [ ] 隐私弹窗首次出现，同意后不再弹
 - [ ] 分享卡片带球场图
