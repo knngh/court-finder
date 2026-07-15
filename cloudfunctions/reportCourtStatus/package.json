@@ -1,0 +1,9 @@
+{
+  "name": "reportCourtStatus",
+  "version": "1.0.0",
+  "description": "现场核验球场实时场况",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

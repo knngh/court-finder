@@ -9,7 +9,20 @@ const _ = db.command
 let seed = []
 try { seed = require('./seed.json') } catch (e) { seed = [] }
 
+function isAdminOpenId(openid) {
+  const admins = (process.env.ADMIN_OPENIDS || '')
+    .split(',')
+    .map(v => v.trim())
+    .filter(Boolean)
+  return !!openid && admins.includes(openid)
+}
+
 exports.main = async (event) => {
+  const { OPENID } = cloud.getWXContext()
+  if (!isAdminOpenId(OPENID)) {
+    return { code: 403, msg: '无权限导入球场数据' }
+  }
+
   const courts = (event && event.courts) ? event.courts : seed
   if (!Array.isArray(courts) || courts.length === 0) {
     return { code: 1, msg: '无数据可导入（seed.json 为空或未传 event.courts）' }

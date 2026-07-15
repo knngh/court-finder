@@ -2,6 +2,7 @@
 // 所有筛选、排序、距离计算在此一层完成
 
 const storage = require('./storage.js')
+const courtStatus = require('./courtStatus.js')
 
 // ===== 完整球场数据 =====
 const ALL_COURTS = [
@@ -399,6 +400,8 @@ module.exports = {
   calcDistance,
   formatDistance,
   getCourtImage,
+  syncReportCourtStatus,
+  updateCourtStatusLocal,
   ALL_COURTS,
   // 云开发适配
   setCloudEnabled,
@@ -425,6 +428,11 @@ function _normalize(c) {
     address: c.address || '', city: c.city || '', district: c.district || '',
     hours: c.hours || '未知', review: c.review || '',
     tags: c.tags || [], status: c.status || 'open',
+    liveStatus: c.liveStatus || 'unknown',
+    crowdLevel: c.crowdLevel || 'unknown',
+    lightsOn: typeof c.lightsOn === 'boolean' ? c.lightsOn : null,
+    verifiedAt: c.verifiedAt || '',
+    verificationCount: Number(c.verificationCount) || 0,
     indoor: !!c.indoor, hasLight: !!c.hasLight,
     images: c.images || [], source: c.source || 'cloud'
   };
@@ -466,4 +474,63 @@ async function syncAddCourt(court) {
     }
   }
   return { code: 0, local: addCourt(court) };
+}
+
+function updateCourtStatusLocal(courtId, status) {
+  const court = ALL_COURTS.find(c => String(c.id) === String(courtId))
+  if (!court || !status) return null
+
+  const liveStatus = courtStatus.VALID_LIVE_STATUSES.includes(status.liveStatus)
+    ? status.liveStatus
+    : 'unknown'
+  const crowdLevel = courtStatus.VALID_CROWD_LEVELS.includes(status.crowdLevel)
+    ? status.crowdLevel
+    : 'unknown'
+  const lightsOn = typeof status.lightsOn === 'boolean' ? status.lightsOn : null
+  const nextCount = Number(status.verificationCount) ||
+    ((Number(court.verificationCount) || 0) + 1)
+
+  Object.assign(court, {
+    liveStatus,
+    crowdLevel,
+    lightsOn,
+    verifiedAt: status.verifiedAt || new Date().toISOString(),
+    verificationCount: nextCount
+  })
+
+  return court
+}
+
+/** 现场场况上报：云端模式写云函数，本地模式只更新当前缓存便于开发调试。 */
+async function syncReportCourtStatus(report) {
+  if (_cloudEnabled && typeof wx !== 'undefined' && wx.cloud) {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'reportCourtStatus',
+        data: report
+      })
+      const result = res.result || { code: -1, msg: '场况提交失败' }
+      if (result.code === 0 && result.status) {
+        updateCourtStatusLocal(report.courtId, result.status)
+      }
+      return result
+    } catch (e) {
+      console.warn('[courts] 场况提交失败', e)
+      return { code: -1, msg: '网络异常，稍后再试' }
+    }
+  }
+
+  const updated = updateCourtStatusLocal(report.courtId, report)
+  if (!updated) return { code: 404, msg: '球场不存在或已下架' }
+  return {
+    code: 0,
+    msg: '场况已更新',
+    status: {
+      liveStatus: updated.liveStatus,
+      crowdLevel: updated.crowdLevel,
+      lightsOn: updated.lightsOn,
+      verifiedAt: updated.verifiedAt,
+      verificationCount: updated.verificationCount
+    }
+  }
 }

@@ -5,6 +5,18 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 const _ = db.command
 
+function isAdminOpenId(openid) {
+  const admins = (process.env.ADMIN_OPENIDS || '')
+    .split(',')
+    .map(v => v.trim())
+    .filter(Boolean)
+  return !!openid && admins.includes(openid)
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 // Haversine 距离（km）
 function calcDistance(lat1, lng1, lat2, lng2) {
   const R = 6371
@@ -19,7 +31,8 @@ function formatDistance(km) {
   return m < 1000 ? Math.round(m) + 'm' : km.toFixed(1) + 'km'
 }
 
-exports.main = async (event) => {
+exports.main = async (event = {}) => {
+  const { OPENID } = cloud.getWXContext()
   const {
     lat, lng, radius = 9999, freeOnly = false, sport = '', city = '',
     keyword = '', sortMode = 'distance', page = 0, pageSize = 50, includePending = false
@@ -27,12 +40,13 @@ exports.main = async (event) => {
 
   // 组装查询条件（status 默认只返回已审核通过的）
   const where = {}
-  if (!includePending) where.status = _.neq('pending')
+  if (!(includePending && isAdminOpenId(OPENID))) where.status = _.neq('pending')
   if (freeOnly) where.free = true
   if (sport) where.type = sport
   if (city) where.city = city
   if (keyword) {
-    where.name = db.RegExp({ regexp: keyword, options: 'i' })
+    const safeKeyword = escapeRegExp(String(keyword).trim().slice(0, 30))
+    if (safeKeyword) where.name = db.RegExp({ regexp: safeKeyword, options: 'i' })
   }
 
   let list = await db.collection('courts').where(where).limit(1000).get()
@@ -56,8 +70,10 @@ exports.main = async (event) => {
   }
 
   const total = courts.length
-  const start = page * pageSize
-  const paged = courts.slice(start, start + pageSize)
+  const safePage = Math.max(0, Number(page) || 0)
+  const safePageSize = Math.min(100, Math.max(1, Number(pageSize) || 50))
+  const start = safePage * safePageSize
+  const paged = courts.slice(start, start + safePageSize)
 
-  return { code: 0, total, list: paged, hasMore: start + pageSize < total }
+  return { code: 0, total, list: paged, hasMore: start + safePageSize < total }
 }
